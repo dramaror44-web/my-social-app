@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Social App</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px}
+input,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #8886}
+button{background:#0f766e;color:#fff;border:0;font-weight:600}
+button:disabled{opacity:.5}
+article{border:1px solid #8886;border-radius:12px;margin:14px 0;overflow:hidden}
+article img{width:100%;display:block}
+article p{margin:10px;overflow-wrap:anywhere}
+#msg{color:#d97706;position:sticky;top:0;background:Canvas;margin:0}
+article button{width:auto;margin:0 6px 8px;padding:8px 14px}
+form{display:flex;gap:6px;margin:10px}
+form input{margin:0}
+form button{margin:0}
+</style>
+</head>
+<body>
+<h2>My Social App</h2>
+<p id="msg" role="status"></p>
+
+<section id="auth" hidden>
+  <input id="email" type="email" placeholder="Email" aria-label="Email">
+  <input id="pass" type="password" placeholder="Password (कम से कम 6 अक्षर)" aria-label="Password">
+  <button id="login">Login</button>
+  <button id="signup">नया अकाउंट बनाएँ</button>
+</section>
+
+<section id="setup" hidden>
+  <p>अपना username चुनें</p>
+  <input id="uname" placeholder="जैसे ravi_01" aria-label="Username" maxlength="30">
+  <button id="save">Save</button>
+</section>
+
+<section id="home" hidden>
+  <input id="photo" type="file" accept="image/*" aria-label="Photo">
+  <input id="caption" placeholder="कुछ लिखें..." aria-label="Caption" maxlength="2200">
+  <button id="post">Post करें</button>
+  <div id="feed"></div>
+  <button id="unblock">Block किए सभी लोगों को Unblock करें</button>
+  <button id="logout">Logout</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://vlaciqdvgwsynobtimiv.supabase.co','sb_publishable_4tX62Ua3hFJ-NdvmuAu3-Q_ZW1U9ZyM');
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t || '';
+let user;
+
+function show(name){ for (const s of ['auth','setup','home']) $(s).hidden = s !== name; }
+
+async function start(){
+  const { data } = await db.auth.getSession();
+  user = data.session?.user;
+  if (!user) return show('auth');
+  const { data: p, error } = await db.from('profiles').select('id').eq('id', user.id).maybeSingle();
+  if (error) return say(error.message);
+  if (!p) return show('setup');
+  show('home'); loadFeed();
+}
+
+function on(id, fn){
+  $(id).onclick = async () => {
+    $(id).disabled = true; say('');
+    try { await fn(); } catch (e) { say(e.message); }
+    $(id).disabled = false;
+  };
+}
+const check = r => { if (r.error) throw r.error; return r.data; };
+const creds = () => ({ email: $('email').value.trim(), password: $('pass').value });
+
+on('login', async () => { check(await db.auth.signInWithPassword(creds())); await start(); });
+on('signup', async () => {
+  const d = check(await db.auth.signUp(creds()));
+  if (!d.session) return say('Email में आया link दबाएँ, फिर Login करें।');
+  await start();
+});
+on('save', async () => {
+  const username = $('uname').value.trim().toLowerCase();
+  if (!/^[a-z0-9_.]{3,30}$/.test(username)) return say('3-30 अक्षर: a-z, 0-9, _ या .');
+  const r = await db.from('profiles').insert({ id: user.id, username });
+  if (r.error?.code === '23505') return say('यह username पहले से लिया हुआ है।');
+  check(r); await start();
+});
+on('unblock', async () => {
+  check(await db.from('blocks').delete().eq('blocker_id', user.id));
+  say('सभी Unblock हो गए।'); await loadFeed();
+});
+on('logout', async () => { await db.auth.signOut(); $('feed').replaceChildren(); await start(); });
+
+async function shrink(file){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1080 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
+}
+
+on('post', async () => {
+  const file = $('photo').files[0];
+  if (!file) return say('पहले फ़ोटो चुनें।');
+  say('Upload हो रहा है...');
+  const path = `${user.id}/${Date.now()}.jpg`;
+  check(await db.storage.from('photos').upload(path, await shrink(file), { contentType: 'image/jpeg' }));
+  check(await db.from('posts').insert({ image_path: path, caption: $('caption').value.trim() }));
+  $('photo').value = $('caption').value = '';
+  say('Post हो गया!'); await loadFeed();
+});
+
+async function act(el, fn){
+  el.disabled = true; say('');
+  try { await fn(); await loadFeed(); } catch (e) { say(e.message); el.disabled = false; }
+}
+function button(text, fn){
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = text;
+  b.onclick = () => act(b, fn);
+  return b;
+}
+
+async function loadFeed(){
+  const { data, error } = await db.from('posts')
+    .select('id,user_id,image_path,caption,profiles!posts_user_id_fkey(username),likes(user_id),comments(id,body,user_id,created_at,profiles!comments_user_id_fkey(username))')
+    .order('created_at', { ascending: false }).limit(20);
+  if (error) return say(error.message);
+  const admin = (await db.rpc('is_admin')).data === true;
+  const reports = admin ? (await db.from('reports').select('post_id,reason').eq('status', 'open')).data || [] : [];
+  $('feed').replaceChildren(...data.map(p => {
+    const a = document.createElement('article');
+    const img = document.createElement('img');
+    img.src = db.storage.from('photos').getPublicUrl(p.image_path).data.publicUrl;
+    img.alt = p.caption || 'Photo'; img.loading = 'lazy';
+    const t = document.createElement('p');
+    t.textContent = `${p.profiles?.username || ''}: ${p.caption}`;
+    a.append(img, t);
+
+    const liked = p.likes.some(l => l.user_id === user.id);
+    const like = button(`${liked ? '❤️' : '🤍'} ${p.likes.length}`, async () => {
+      check(liked
+        ? await db.from('likes').delete().eq('post_id', p.id).eq('user_id', user.id)
+        : await db.from('likes').insert({ post_id: p.id }));
+    });
+    like.setAttribute('aria-label', liked ? 'Unlike' : 'Like');
+    a.append(like);
+
+    for (const c of p.comments.sort((x, y) => x.created_at.localeCompare(y.created_at))) {
+      const line = document.createElement('p');
+      line.textContent = `💬 ${c.profiles?.username || ''}: ${c.body}`;
+      if (c.user_id === user.id) line.append(button('हटाएँ', async () => {
+        check(await db.from('comments').delete().eq('id', c.id));
+      }));
+      a.append(line);
+    }
+
+    const form = document.createElement('form');
+    const box = document.createElement('input');
+    box.placeholder = 'Comment लिखें'; box.maxLength = 500; box.required = true;
+    const send = document.createElement('button');
+    send.textContent = 'भेजें';
+    form.append(box, send);
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (box.value.trim()) act(send, async () => {
+        check(await db.from('comments').insert({ post_id: p.id, body: box.value.trim() }));
+      });
+    };
+    a.append(form);
+
+    for (const r of reports.filter(r => r.post_id === p.id)) {
+      const w = document.createElement('p');
+      w.textContent = `⚠️ Report: ${r.reason}`;
+      a.append(w);
+    }
+    const mine = p.user_id === user.id;
+    if (mine || admin) a.append(button('🗑️ Post हटाएँ', async () => {
+      if (!confirm('यह post हटाएँ?')) return;
+      check(await db.from('posts').delete().eq('id', p.id));
+      check(await db.storage.from('photos').remove([p.image_path]));
+    }));
+    if (!mine) a.append(
+      button('⚠️ Report', async () => {
+        const reason = prompt('Report की वजह लिखें')?.trim();
+        if (!reason) return;
+        check(await db.from('reports').insert({ post_id: p.id, reported_user_id: p.user_id, reason: reason.slice(0, 500) }));
+        alert('Report भेज दी गई।');
+      }),
+      button('🚫 Block', async () => {
+        if (!confirm('इस व्यक्ति को block करें?')) return;
+        check(await db.from('blocks').insert({ blocked_id: p.user_id }));
+      }));
+    return a;
+  }));
+  if (!data.length) $('feed').textContent = 'अभी कोई post नहीं है।';
+}
+start().catch(e => say(e.message));
+</script>
+</body>
+</html>
