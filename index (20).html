@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PS Jhalak</title>
+<link rel="manifest" href="app.json">
+<link rel="icon" href="logo.png">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{color-scheme:light dark;--line:#8883;--a:#6d28d9;--g:linear-gradient(45deg,#0891b2,#4f46e5 55%,#c026d3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font:14px/1.4 system-ui,sans-serif;max-width:480px;margin:0 auto;padding:52px 0 58px;background:Canvas;color:CanvasText}
+header,nav{position:fixed;left:0;right:0;max-width:480px;margin:auto;background:Canvas;z-index:2}
+header{top:0;height:52px;display:flex;align-items:center;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.brand{flex:1;font:italic 700 25px Georgia,serif;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{bottom:0;display:flex;border-top:1px solid var(--line)}
+nav button{flex:1;height:52px;opacity:.55}
+nav button.on{opacity:1}
+nav button.on svg{stroke-width:2.6}
+button{font:inherit;background:none;border:0;color:inherit;padding:6px;cursor:pointer}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.5}
+button.main,form button{background:var(--g);color:#fff;border-radius:10px;font-weight:600}
+button.main{width:100%;padding:11px;margin:5px 0}
+input{font:inherit;width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid var(--line);background:#8881;color:inherit}
+input[type=file]{border:1.5px dashed #6366f1;padding:18px;text-align:center}
+section{padding:0 14px}
+#home{padding:0}
+#view>p{padding:0 12px}
+#auth{padding:8vh 28px;text-align:center}
+#auth:before{content:"PS Jhalak";display:block;padding-top:110px;background:url(logo.png) top center/96px no-repeat;margin:0 0 24px;font:italic 700 42px Georgia,serif;color:var(--a)}
+details{margin:14px 0;text-align:left;font-size:12px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;text-transform:uppercase;flex:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.big{width:84px;height:84px;font-size:34px}
+.grow{flex:1;text-align:left;font-weight:600}
+.row div.grow{text-align:center}
+.row div.grow p{margin:0;font-weight:400}
+.row div.grow b{font-size:17px}
+article{padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+article .ph img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;background:#8882}
+article>.row{gap:8px;padding:6px 10px}
+p{margin:3px 12px;overflow-wrap:anywhere}
+small{opacity:.55;font-size:11px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;display:block;margin:auto}
+.liked svg{fill:#f43f5e;stroke:#f43f5e;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.4)}}
+form{display:flex;gap:6px;padding:0 12px;align-items:center}
+form input{border-radius:20px;padding:8px 14px}
+form button{padding:8px 14px}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.stories button{flex:none;width:76px;overflow:hidden;font-size:11px;white-space:nowrap;text-overflow:ellipsis}
+.stories .av{margin:0 auto 4px;width:66px;height:66px;font-size:24px;border:3px solid transparent;background:linear-gradient(Canvas,Canvas) padding-box,var(--g) border-box;color:var(--a)}
+.stories .av img{border:2px solid Canvas}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:10px;opacity:.55;border-bottom:2px solid transparent}
+.tabs button.on{opacity:1;font-weight:700;border-color:currentColor}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.full{position:fixed;inset:0;background:#000;color:#fff;z-index:5;display:flex;flex-direction:column;justify-content:center}
+.full img{max-width:100%;max-height:75vh;object-fit:contain}
+.mine{margin-left:22%;background:var(--g);color:#fff;padding:9px 13px;border-radius:18px}
+.preview{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.filters button{flex:none;border:1px solid var(--line);border-radius:20px;padding:7px 14px}
+.filters button.on{background:var(--g);color:#fff}
+#msg:not(:empty){position:fixed;bottom:66px;left:20px;right:20px;max-width:440px;margin:auto;background:#222;color:#fff;padding:11px;border-radius:10px;text-align:center;z-index:6}
+[hidden]{display:none!important}
+.tag{color:#4f46e5;padding:0;font-weight:600}
+.saved svg{fill:currentColor}
+.ph{position:relative}
+.ph i{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-style:normal;opacity:0;pointer-events:none}
+.ph.boom i{animation:boom .7s}
+@keyframes boom{30%{opacity:1;transform:scale(1.3)}70%{opacity:1}}
+.likes{font-weight:700;margin-left:12px;padding:0}
+.bar{height:3px;background:#fff;margin:8px;animation:fill 5s linear forwards}
+@keyframes fill{from{width:0}to{width:96%}}
+.stories .seen .av{background:linear-gradient(Canvas,Canvas) padding-box,linear-gradient(#8886,#8886) border-box}
+.sug{display:flex;gap:8px;overflow-x:auto;padding:10px}
+.sug>div{flex:none;width:130px;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sug .av{margin:auto;width:56px;height:56px}
+.emo{display:flex;justify-content:space-around;font-size:20px}
+.mini{font-size:11px;opacity:.55;margin-left:6px;padding:0}
+.skel{height:320px;margin:10px;border-radius:14px;background:linear-gradient(90deg,#8881,#8883,#8881);background-size:200%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+#splash{position:fixed;inset:0;background:Canvas;display:grid;place-items:center;z-index:9}
+#splash img{width:110px;border-radius:26px;animation:pop 1s infinite}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,p{-webkit-user-select:text;user-select:text}
+#shade{position:fixed;inset:0;background:#0007;z-index:8}
+#drawer{position:absolute;top:0;bottom:0;right:0;width:78%;max-width:320px;background:Canvas;padding:14px 8px;overflow-y:auto;animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(100%)}}
+#drawer .item{display:block;width:100%;text-align:left;padding:14px 12px;font-size:15px;border-bottom:1px solid var(--line)}
+.ph.multi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.ph.multi img{flex:0 0 100%;scroll-snap-align:start}
+header button{position:relative}
+header button[data-n]:after{content:attr(data-n);position:absolute;top:0;right:-2px;background:#f43f5e;color:#fff;border-radius:9px;font:700 10px/16px system-ui;min-width:16px}
+.chatimg{max-width:70%;border-radius:14px;display:inline-block}
+.ph video{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;background:#000}
+.ph.multi video{flex:0 0 100%}
+.grid video{width:100%;aspect-ratio:1;object-fit:cover}
+.stories .close .av{background:linear-gradient(Canvas,Canvas) padding-box,linear-gradient(#22c55e,#22c55e) border-box}
+.top{position:fixed;right:14px;bottom:70px;width:42px;height:42px;border-radius:50%;background:var(--g);color:#fff;font-size:20px;z-index:3}
+.menu{flex-wrap:wrap}
+.list .item{display:block;width:100%;text-align:left;padding:13px;border-bottom:1px solid var(--line)}
+.reels{height:calc(100dvh - 110px);overflow-y:auto;scroll-snap-type:y mandatory;background:#000;color:#fff}
+.reels>div{height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center}
+.reels video{width:100%;max-height:88%;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="splash"><img src="logo.png" alt="PS Jhalak"></div>
+<header><span class="brand">PS Jhalak</span><button id="lang" type="button"></button><button id="bell" type="button" aria-label="Activity" hidden></button><button id="dm" type="button" aria-label="Messages" hidden></button><button id="menuBtn" type="button" aria-label="Menu" style="font-size:24px" hidden>☰</button></header>
+<p id="msg" role="status"></p>
+<section id="auth" hidden>
+  <input id="email" type="email" placeholder="Email">
+  <input id="pass" type="password" placeholder="Password">
+  <label><input type="checkbox" style="width:auto" onchange="pass.type = this.checked ? 'text' : 'password'"> 👁️ Password</label>
+  <button class="main" id="login">Login</button>
+  <button id="forgot" type="button">Password भूल गए? / Forgot?</button>
+  <button class="main" id="signup">नया अकाउंट बनाएँ</button>
+  <details><summary>नियम और Privacy</summary><div id="rules"></div></details>
+  <p>अकाउंट बनाने का मतलब है कि आपकी उम्र 18+ है और आप नियम मानते हैं।</p>
+</section>
+<section id="setup" hidden>
+  <input id="uname" placeholder="Username, जैसे ravi_01" maxlength="30">
+  <button class="main" id="save">Save</button>
+</section>
+<section id="home" hidden><div id="view"></div></section>
+<nav id="nav" hidden></nav>
+<div id="shade" hidden><aside id="drawer"></aside></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const LANG = (() => { try { return localStorage.getItem('lang') || 'hi'; } catch { return 'hi'; } })();
+const T = (hi, en) => LANG === 'en' ? en : hi;
+document.documentElement.lang = LANG;
+document.getElementById('lang').textContent = T('English', 'हिंदी');
+document.getElementById('lang').onclick = () => { try { localStorage.setItem('lang', T('en', 'hi')); } catch {} location.reload(); };
+document.getElementById('uname').placeholder = T('Username, जैसे ravi_01', 'Username, e.g. ravi_01');
+document.getElementById('signup').textContent = T('नया अकाउंट बनाएँ', 'Create new account');
+document.querySelector('summary').textContent = T('नियम और Privacy', 'Rules and Privacy');
+document.querySelector('#auth > p').textContent = T('अकाउंट बनाने का मतलब है कि आपकी उम्र 18+ है और आप नियम मानते हैं।', 'By creating an account you confirm you are 18+ and accept the rules.');
+
+const db = supabase.createClient('https://vlaciqdvgwsynobtimiv.supabase.co','sb_publishable_4tX62Ua3hFJ-NdvmuAu3-Q_ZW1U9ZyM');
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t || '';
+const check = r => { if (r.error) throw r.error; return r; };
+const icons = {
+  home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  add:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  save:'<path d="M6 3h12v18l-6-5-6 5z"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  heart:'<path d="M12 21S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 15 12 21 12 21z"/>',
+  chat:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4z"/>'
+};
+let user, admin = false, current = ['feed'];
+
+function el(tag, cls, ...kids){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids); return e;
+}
+function btn(content, fn, cls, label){
+  const b = el('button', cls, content);
+  b.type = 'button';
+  if (label) b.setAttribute('aria-label', label);
+  b.onclick = async () => {
+    b.disabled = true; say('');
+    try { await fn(); } catch (e) { say(e.message); }
+    b.disabled = false;
+  };
+  return b;
+}
+function icon(name){
+  const s = el('span');
+  s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+  return s;
+}
+function avatar(p, cls=''){
+  if (!p?.avatar_path) return el('span', 'av ' + cls, (p?.username || '?')[0]);
+  const i = el('img'); i.src = url(p.avatar_path); i.alt = '';
+  return el('span', 'av ' + cls, i);
+}
+const url = path => db.storage.from('photos').getPublicUrl(path).data.publicUrl;
+const rules = () => [
+  T('हम क्या रखते हैं: आपका email, username, bio, फ़ोटो, पोस्ट, story, message, like, comment, follow, block और report।',"What we keep: your email, username, bio, photos, posts, stories, messages, likes, comments, follows, blocks and reports."),
+  T('क्यों: सिर्फ़ ऐप चलाने के लिए। हम आपका डेटा बेचते नहीं।',"Why: only to run the app. We do not sell your data."),
+  T('कहाँ: डेटा Supabase पर और ऐप GitHub Pages पर है।',"Where: data is on Supabase and the app on GitHub Pages."),
+  T('कौन देखता है: पोस्ट और profile दूसरे users देख सकते हैं। फ़ोटो का link जिसके पास हो, वह उसे खोल सकता है। Admin report देखकर पोस्ट हटा सकता है।',"Who sees it: other users can see posts and profiles. Anyone with a photo link can open it. The admin can review reports and remove posts."),
+  T('नियम: गंदी, हिंसक, नफ़रत वाली, किसी को परेशान करने वाली या दूसरे की चोरी की हुई फ़ोटो न डालें।',"Rules: no obscene, violent, hateful, harassing or stolen photos."),
+  T('मिटाना: Profile में "अकाउंट delete करें" से आपका अकाउंट और डेटा मिट जाता है।',"Deleting: \"Delete account\" in Profile erases your account and data.")
+].map(t => el('p','',t));
+const ago = t => {
+  const m = Math.floor((Date.now() - new Date(t)) / 60000);
+  return m < 1 ? T('अभी',"now") : m < 60 ? T(`${m} मिनट पहले`,`${m} min ago`) : m < 1440 ? T(`${Math.floor(m/60)} घंटे पहले`,`${Math.floor(m/60)} h ago`) : T(`${Math.floor(m/1440)} दिन पहले`,`${Math.floor(m/1440)} d ago`);
+};
+function zoomView(src){
+  const box = el('div','full'), i = el('img'); i.src = src; i.alt = 'Photo';
+  box.append(btn('✕', () => box.remove(), '', 'Close'), i); document.body.append(box);
+}
+function media(path, alt, controls){
+  const video = /\.(mp4|webm)$/.test(path), m = el(video ? 'video' : 'img');
+  m.src = url(path);
+  if (video) {
+    m.controls = !!controls; m.playsInline = true; m.loop = true; m.preload = pref('saver') ? 'none' : 'metadata';
+    if (controls && !pref('saver') && pref('auto')) { m.muted = true; watcher.observe(m); }
+  }
+  else { m.alt = alt || 'Photo'; m.loading = 'lazy'; m.decoding = 'async'; if (controls) m.oncontextmenu = e => { e.preventDefault(); zoomView(m.src); }; }
+  return m;
+}
+async function upload(file, filter, words){
+  if (file.type.startsWith('video/')) {
+    if (file.size > 8e6) throw new Error(T('Video 8 MB से छोटा रखें।','Keep the video under 8 MB.'));
+    const clip = `${user.id}/${Date.now()}.${file.type.includes('webm') ? 'webm' : 'mp4'}`;
+    check(await db.storage.from('photos').upload(clip, file, { contentType:file.type }));
+    return clip;
+  }
+  const path = `${user.id}/${Date.now()}.jpg`;
+  check(await db.storage.from('photos').upload(path, await shrink(file, filter, words), { contentType:'image/jpeg' }));
+  return path;
+}
+const seenStories = () => { try { return JSON.parse(localStorage.getItem('seen')) || []; } catch { return []; } };
+function openStory(list, i){
+  const st = list[i];
+  if (!st) return refresh();
+  const box = el('div','full');
+  const img = el('img'); img.src = url(st.image_path); img.alt = 'Story';
+  box.append(el('div','row', el('b','grow', `${st.profiles.username} · ${ago(st.created_at)}`), btn('✕', () => box.remove(), '', T('बंद करें',"Close"))), img);
+  box.append(st.user_id === user.id || admin
+    ? btn(T('🗑️ हटाएँ',"🗑️ Delete"), async () => {
+        check(await db.from('stories').delete().eq('id', st.id));
+        await db.storage.from('photos').remove([st.image_path]); box.remove(); await refresh();
+      })
+    : btn('⚠️ Report', async () => {
+        check(await db.from('reports').insert({ reported_user_id:st.user_id, reason:'Story: ' + st.image_path })); box.remove(); say(T('Report भेज दी गई।',"Report sent."));
+      }));
+  const bar = el('div','bar');
+  const next = () => { box.remove(); openStory(list, i + 1); };
+  bar.onanimationend = next; img.onclick = next; box.prepend(bar);
+  try { localStorage.setItem('seen', JSON.stringify([...new Set([...seenStories(), st.id])].slice(-200))); } catch {}
+  if (st.user_id === user.id) box.append(
+    btn('👁️ Views', async () => {
+      bar.remove();
+      const list = check(await db.from('story_views').select('p:profiles!story_views_user_id_fkey(username)').eq('story_id', st.id)).data;
+      box.append(el('p','', `👁️ ${list.length}: ${list.map(x => x.p?.username).join(', ')}`));
+    }),
+    btn(st.highlighted ? '⭐ Highlight ✓' : '☆ Highlight', async () => {
+      bar.remove();
+      check(await db.from('stories').update({ highlighted:!st.highlighted }).eq('id', st.id));
+      st.highlighted = !st.highlighted; box.remove(); await refresh();
+    }));
+  else db.from('story_views').insert({ story_id:st.id }).then(() => {});
+  document.body.append(box);
+}
+async function suggestions(){
+  const done = ((await db.from('follows').select('followed_id').eq('follower_id', user.id)).data || []).map(x => x.followed_id);
+  const all = (await db.from('profiles').select('id,username,avatar_path').limit(50)).data || [];
+  const list = all.filter(u => u.id && u.username && u.id !== user.id && !done.includes(u.id)).slice(0, 8);
+  if (!list.length) return el('div');
+  return el('div','', el('p','', el('b','', T('आपके लिए सुझाव','Suggested for you'))), el('div','sug', ...list.map(u =>
+    el('div','', avatar(u), btn(u.username, () => go('profile', u.id)), btn('Follow', async () => {
+      check(await db.from('follows').insert({ followed_id:u.id })); await refresh();
+    }, 'main')))));
+}
+async function storyBar(){
+  const r = await db.from('stories').select('id,user_id,image_path,created_at,highlighted,close_only,profiles!stories_user_id_fkey(username,avatar_path)')
+    .gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending:false }).limit(30);
+  if (r.error) return el('div');
+  const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    const words = prompt(T('Story पर क्या लिखें? (खाली छोड़ सकते हैं)','Text on your story? (optional)'));
+    if (words === null) return;
+    try { say(T('Upload हो रहा है...',"Uploading...")); check(await db.from('stories').insert({ image_path: await upload(file.files[0], 'none', words.trim().slice(0, 60)), close_only: confirm(T('सिर्फ़ Close Friends को दिखाएँ? OK = हाँ, Cancel = सबको','Close Friends only? OK = yes, Cancel = everyone')) })); await refresh(); }
+    catch (e) { say(e.message); }
+  };
+  return el('div','stories', file, btn(el('span','', el('span','av','+'), T('आपकी story',"Your story")), () => file.click()),
+    ...r.data.map((st, i) => btn(el('span','', avatar(st.profiles), st.profiles.username), () => openStory(r.data, i), (seenStories().includes(st.id) ? 'seen' : '') + (st.close_only ? ' close' : ''))));
+}
+const show = name => { if (name !== 'home') { cache.clear(); shown = ''; } $('lang').hidden = name === 'home'; $('menuBtn').hidden = name !== 'home'; $('shade').hidden = true; $('bell').hidden = $('dm').hidden = name !== 'home'; for (const s of ['auth','setup','home','nav']) $(s).hidden = s !== name && !(s === 'nav' && name === 'home'); };
+
+async function start(){
+  const { data } = await db.auth.getSession();
+  user = data.session?.user;
+  if (!user) return show('auth');
+  const p = check(await db.from('profiles').select('id').eq('id', user.id).maybeSingle()).data;
+  if (!p) return show('setup');
+  admin = (await db.rpc('is_admin')).data === true;
+  show('home'); await go('feed');
+  const who = new URLSearchParams(location.search).get('u');
+  if (who) {
+    const found = (await db.from('profiles').select('id').eq('username', who).maybeSingle()).data;
+    if (found) await go('profile', found.id);
+  }
+}
+
+let turnNo = 0, shown = '', limit = 10, badgeAt = 0;
+const cache = new Map();
+addEventListener('popstate', e => { if (e.state && !$('home').hidden) go(...e.state).catch(x => say(x.message)); });
+async function go(name, arg){
+  current = [name, arg]; say('');
+  const turn = ++turnNo, state = JSON.stringify([name, arg ?? null]);
+  if (JSON.stringify(history.state) !== state) history[history.state ? 'pushState' : 'replaceState'](JSON.parse(state), '');
+  [...$('nav').children].forEach((b,i) => b.classList.toggle('on', i === ['feed','search','add','profile'].indexOf(name) && (name !== 'profile' || arg === user.id)));
+  if (shown !== state) {
+    shown = state;
+    $('view').replaceChildren(...(cache.get(state) || [el('div','skel'), el('div','skel')])); scrollTo(0, 0);
+  }
+  const nodes = await views[name](arg);
+  if ($('msg').textContent === T('Load हो रहा है...',"Loading...")) say('');
+  if (turn !== turnNo) return;
+  $('view').replaceChildren(...nodes);
+  if (name === 'feed' || name === 'profile') cache.set(state, nodes);
+  badges();
+}
+const refresh = () => go(...current);
+
+function userRow(id, p, ...extra){
+  return el('div','row', avatar(p), btn(p?.username || '', () => go('profile', id), 'grow'), ...extra);
+}
+
+let onlyFollowing = false;
+const savedKey = () => 'saved_' + user.id;
+function saved(){ try { return JSON.parse(localStorage.getItem(savedKey())) || []; } catch { return []; } }
+function caption(text){
+  return text.split(/(#[\p{L}\p{M}\p{N}_]+|@[a-z0-9_]+(?:\.[a-z0-9_]+)*)/u).map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (part[0] === '#') return btn(part, () => go('tag', part), 'tag');
+    return btn(part, async () => {
+      const u = check(await db.from('profiles').select('id').eq('username', part.slice(1)).maybeSingle()).data;
+      if (u) await go('profile', u.id);
+    }, 'tag');
+  });
+}
+async function posts(filter){
+  let q = db.from('posts').select('id,user_id,image_path,more_paths,created_at,caption,profiles!posts_user_id_fkey(username,avatar_path),likes(user_id),comments(id,body,user_id,created_at,comment_likes(user_id),profiles!comments_user_id_fkey(username))')
+    .order('created_at', { ascending:false }).limit(limit);
+  if (filter) q = filter(q);
+  else if (onlyFollowing && current[0] === 'feed') {
+    const f = check(await db.from('follows').select('followed_id').eq('follower_id', user.id)).data;
+    q = q.in('user_id', [user.id, ...f.map(x => x.followed_id)]);
+  }
+  let data = check(await q).data;
+  const more = !filter && data.length >= limit;
+  if (!filter) { const hide = store('hide'), mute = store('mute'); data = data.filter(x => !hide.includes(x.id) && !mute.includes(x.user_id)); }
+  const reports = admin ? (await db.from('reports').select('post_id,reason').eq('status','open')).data || [] : [];
+  const cards = data.map(p => card(p, reports.filter(r => r.post_id === p.id)));
+  if (more) cards.push(el('p','', btn(T('⬇️ और देखें','⬇️ Load more'), async () => { limit += 10; await refresh(); }, 'main')));
+  return cards;
+}
+
+function card(p, reports){
+  const name = p.profiles?.username || '', mine = p.user_id === user.id;
+  let liked = p.likes.some(l => l.user_id === user.id);
+  const img = media(p.image_path, p.caption, true);
+  const box = el('input'); box.placeholder = T('Comment लिखें',"Add a comment"); box.maxLength = 500;
+  const form = el('form','', box, el('button','', T('भेजें',"Send")));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!box.value.trim()) return;
+    try { check(await db.from('comments').insert({ post_id:p.id, body:box.value.trim() })); await refresh(); }
+    catch (err) { say(err.message); }
+  };
+  let total = p.likes.length;
+  const count = btn(`${total} likes`, () => go('likers', p.id), 'likes');
+  const heart = btn(icon('heart'), async () => {
+    check(liked ? await db.from('likes').delete().eq('post_id', p.id).eq('user_id', user.id)
+                : await db.from('likes').insert({ post_id:p.id }));
+    liked = !liked; total += liked ? 1 : -1;
+    heart.classList.toggle('liked', liked); count.textContent = `${total} likes`;
+  }, liked ? 'liked' : '', 'Like');
+  const menu = el('div','row menu'); menu.hidden = true;
+  menu.append(
+    btn(T('📋 Caption copy','📋 Copy caption'), async () => { await navigator.clipboard.writeText(p.caption); say(T('Copy हो गया।','Copied.')); }),
+    btn(T('📅 तारीख़','📅 Date'), () => say(new Date(p.created_at).toLocaleString(T('hi-IN','en-IN')))),
+    btn(T('🌐 अनुवाद','🌐 Translate'), () => { window.open(`https://translate.google.com/?sl=auto&tl=${T('hi','en')}&text=${encodeURIComponent(p.caption)}`, '_blank', 'noopener'); }));
+  if (mine) menu.append(btn(T('⬇️ Download','⬇️ Download'), () => { location.href = url(p.image_path) + '?download'; }));
+  if (mine || admin) menu.append(btn(T('🗑️ हटाएँ',"🗑️ Delete"), async () => {
+    if (!confirm(T('यह post हटाएँ?',"Delete this post?"))) return;
+    check(await db.from('posts').delete().eq('id', p.id));
+    check(await db.storage.from('photos').remove([p.image_path, ...p.more_paths]));
+    await go('feed');
+  }));
+  if (!mine) menu.append(
+    btn(T('🙈 छिपाएँ','🙈 Hide'), async () => { keep('hide', p.id); await refresh(); }),
+    btn('🔇 Mute', async () => { keep('mute', p.user_id); await refresh(); }));
+  if (!mine) menu.append(btn('⚠️ Report', async () => {
+    const reason = prompt(T('Report की वजह लिखें',"Why are you reporting?"))?.trim();
+    if (!reason) return;
+    check(await db.from('reports').insert({ post_id:p.id, reported_user_id:p.user_id, reason:reason.slice(0,500) }));
+    say(T('Report भेज दी गई।',"Report sent."));
+  }), btn('🚫 Block', async () => {
+    if (!confirm(T('इस व्यक्ति को block करें?',"Block this person?"))) return;
+    check(await db.from('blocks').insert({ blocked_id:p.user_id })); await go('feed');
+  }));
+  const a = el('article','',
+    userRow(p.user_id, p.profiles, btn('⋯', () => { menu.hidden = !menu.hidden; }, '', T('और विकल्प',"More options"))),
+    menu, el('div','ph', img, el('i','', '❤️')), el('p','', el('small','', ago(p.created_at))),
+    el('div','row',
+      heart,
+      btn(icon('chat'), () => box.focus(), '', 'Comment'),
+      btn(icon('send'), async () => {
+        const link = url(p.image_path);
+        if (navigator.share) await navigator.share({ title:'PS Jhalak', text:p.caption, url:link }).catch(() => {});
+        else { await navigator.clipboard.writeText(link); say(T('Link copy हो गया।',"Link copied.")); }
+      }, '', 'Share'),
+      el('span','grow'),
+      btn(icon('save'), async () => {
+        const list = saved();
+        localStorage.setItem(savedKey(), JSON.stringify(list.includes(p.id) ? list.filter(x => x !== p.id) : [...list, p.id]));
+        await refresh();
+      }, saved().includes(p.id) ? 'saved' : '', 'Save')),
+    count,
+    el('p','', el('b','', name + ' '), ...caption(p.caption)));
+  img.ondblclick = async () => {
+    const ph = img.parentNode; ph.classList.add('boom');
+    await new Promise(ok => setTimeout(ok, 650)); ph.classList.remove('boom');
+    if (!liked) heart.click();
+  };
+  for (const c of p.comments.sort((x,y) => x.created_at.localeCompare(y.created_at))) {
+    const line = el('p','', el('b','', (c.profiles?.username || '') + ' '), ...caption(c.body));
+    if (c.user_id === user.id) line.append(btn('✕', async () => {
+      check(await db.from('comments').delete().eq('id', c.id)); await refresh();
+    }, '', T('Comment हटाएँ',"Delete comment")));
+    if (c.user_id !== user.id && c.profiles) line.append(btn(T('जवाब','Reply'), () => { box.value = `@${c.profiles.username} `; box.focus(); }, 'mini'));
+    let loved = c.comment_likes?.some(x => x.user_id === user.id), n = c.comment_likes?.length || 0;
+    const text = () => `${loved ? '❤️' : '♡'} ${n || ''}`;
+    const love = btn(text(), async () => {
+      check(loved ? await db.from('comment_likes').delete().eq('comment_id', c.id).eq('user_id', user.id)
+                  : await db.from('comment_likes').insert({ comment_id:c.id }));
+      loved = !loved; n += loved ? 1 : -1; love.textContent = text();
+    }, 'mini', 'Like comment');
+    line.append(love);
+    a.append(line);
+    if (p.comments.length > 2 && p.comments.indexOf(c) < p.comments.length - 2) line.hidden = true;
+  }
+  const older = [...a.querySelectorAll('p[hidden]')];
+  if (older.length) {
+    const all = btn(T(`सभी ${p.comments.length} comments देखें`,`View all ${p.comments.length} comments`), () => { older.forEach(x => x.hidden = false); all.remove(); });
+    older[0].before(all);
+  }
+  for (const r of reports) a.append(el('p','', `⚠️ Report: ${r.reason}`));
+  if (p.more_paths.length) {
+    img.parentNode.classList.add('multi');
+    img.parentNode.append(...p.more_paths.map(x => { const i = media(x, '', true); i.ondblclick = img.ondblclick; return i; }));
+    img.parentNode.after(el('p','', el('small','', `⬅️ ${p.more_paths.length + 1} photos`)));
+  }
+  if (mine) menu.append(btn('✏️ Edit', async () => {
+    const text = prompt('Caption', p.caption); if (text === null) return;
+    check(await db.from('posts').update({ caption:text.trim().slice(0, 2200) }).eq('id', p.id)); await refresh();
+  }));
+  a.append(el('div','emo', ...['❤️','🔥','👏','😂','😍','🙏'].map(x => btn(x, () => { box.value += x; box.focus(); }))), form);
+  return a;
+}
+
+const views = {
+  async feed(){
+    const [list, stories, sug] = await Promise.all([posts(), storyBar(), suggestions()]);
+    const tab = (text, value) => btn(text, () => { onlyFollowing = value; return go('feed'); }, onlyFollowing === value ? 'on' : '');
+    return [stories, sug, el('div','tabs', tab(T('✨ सबके',"✨ Everyone"), false), tab('👥 Following', true)), ...(list.length ? list : [el('p','',T('अभी कोई post नहीं है।',"No posts yet."))])];
+  },
+  one: id => posts(q => q.eq('id', id)),
+  async likers(id){
+    const list = check(await db.from('likes').select('user_id,profiles!likes_user_id_fkey(username,avatar_path)').eq('post_id', id).limit(100)).data;
+    return [el('p','', el('b','', 'Likes')), ...list.map(x => userRow(x.user_id, x.profiles))];
+  },
+  async tag(word){
+    const list = await posts(q => q.ilike('caption', `%${word.replace(/_/g, '\\_')}%`));
+    return [el('p','', el('b','', word)), ...list];
+  },
+  async saved(){
+    const list = saved().length ? await posts(q => q.in('id', saved())) : [];
+    return [el('p','', el('b','', 'Saved'), T(' (सिर्फ़ इस फ़ोन पर)'," (on this phone only)")), ...(list.length ? list : [el('p','',T('अभी कुछ save नहीं है।',"Nothing saved yet."))])];
+  },
+  async people([id, kind]){
+    const [mine, other] = kind === 'followers' ? ['followed_id','follower_id'] : ['follower_id','followed_id'];
+    const list = check(await db.from('follows').select(`p:profiles!follows_${other}_fkey(id,username,avatar_path)`).eq(mine, id).eq('approved', true).limit(100)).data;
+    const rows = list.filter(x => x.p).map(x => userRow(x.p.id, x.p));
+    return [el('p','', el('b','', kind)), ...(rows.length ? rows : [el('p','',T('अभी कोई नहीं।',"No one yet."))])];
+  },
+  async add(){
+    const file = el('input'); file.type = 'file'; file.accept = 'image/*';
+    const cap = el('input'); cap.placeholder = T('Caption लिखें',"Write a caption"); cap.maxLength = 2200;
+    file.multiple = true; file.accept = 'image/*,video/mp4,video/webm';
+    cap.value = pref('draft') || '';
+    const count = el('small','', `${cap.value.length} / 2200`); cap.oninput = () => { count.textContent = `${cap.value.length} / 2200`; setPref('draft', cap.value); };
+    const view = el('img','preview'); view.hidden = true; view.alt = 'Preview';
+    let filter = 'none';
+    const bar = el('div','filters', ...Object.entries({ 'Normal':'none', [T('चमकीला',"Bright")]:'brightness(1.15) saturate(1.2)', [T('गर्म',"Warm")]:'sepia(.3) saturate(1.4)', [T('ठंडा',"Cool")]:'hue-rotate(15deg) saturate(1.1)', 'B&W':'grayscale(1)', [T('पुराना',"Vintage")]:'sepia(.8) contrast(.9)', [T('गहरा',"Deep")]:'contrast(1.3) saturate(1.3)' })
+      .map(([name, value]) => {
+        const b = btn(name, () => { filter = view.style.filter = value; [...bar.children].forEach(x => x.classList.toggle('on', x === b)); }, value === 'none' ? 'on' : '');
+        return b;
+      }));
+    bar.hidden = true;
+    file.onchange = () => {
+      if (!file.files[0]) return;
+      URL.revokeObjectURL(view.src); view.src = URL.createObjectURL(file.files[0]);
+      view.hidden = bar.hidden = file.files[0].type.startsWith('video/');
+    };
+    return [el('div','row', el('b','',T('नई post',"New post"))), el('p','', file, view, bar, cap, count, btn(T('Share करें',"Share"), async () => {
+      if (!file.files[0]) return say(T('पहले फ़ोटो चुनें।',"Choose a photo first."));
+      say(T('Upload हो रहा है...',"Uploading..."));
+      const paths = [];
+      for (const f of [...file.files].slice(0, 10)) paths.push(await upload(f, filter));
+      check(await db.from('posts').insert({ image_path:paths[0], more_paths:paths.slice(1), caption:cap.value.trim() }));
+      setPref('draft', '');
+      await go('feed');
+    }, 'main'))];
+  },
+  async search(){
+    const q = el('input'); q.placeholder = T('Username खोजें',"Search username");
+    const out = el('div');
+    q.oninput = async () => {
+      const text = q.value.trim().toLowerCase();
+      const found = text ? (await db.from('profiles').select('id,username,avatar_path').ilike('username', `%${text}%`).limit(20)).data || [] : [];
+      if (text === q.value.trim().toLowerCase()) out.replaceChildren(...(text ? found : store('recent')).map(u => { const r = userRow(u.id, u); r.addEventListener('click', () => keep('recent', u), true); return r; }));
+    };
+    const recent = check(await db.from('posts').select('id,image_path').order('created_at', { ascending:false }).limit(30)).data;
+    out.replaceChildren(...store('recent').slice(-5).reverse().map(u => userRow(u.id, u)));
+    return [el('p','', q), out, gridOf(recent)];
+  },
+  async inbox(){
+    const groups = check(await db.from('groups').select('id,name').limit(50)).data;
+    return [el('p','', btn(T('➕ नया Group','➕ New group'), async () => {
+      const title = prompt(T('Group का नाम','Group name'))?.trim(); if (!title) return;
+      const names = prompt(T('Usernames, comma से अलग (सिर्फ़ आपके followers जुड़ेंगे)','Usernames, comma separated (only your followers are added)')); if (names === null) return;
+      const g = check(await db.rpc('create_group', { title:title.slice(0, 40), names:names.toLowerCase().split(',').map(x => x.trim()) })).data;
+      await go('group', g);
+    }, 'main')), ...groups.map(g => el('div','row', el('span','av','👥'), btn(g.name, () => go('group', g.id), 'grow'))), ...await this.dmList()];
+  },
+  async group(id){
+    const g = check(await db.from('groups').select('name').eq('id', id).single()).data;
+    const log = el('div'), box = el('input'); box.placeholder = 'Message'; box.maxLength = 1000;
+    let seen;
+    const load = async () => {
+      const { data } = await db.from('group_messages').select('id,sender_id,body,profiles!group_messages_sender_id_fkey(username)').eq('group_id', id).order('created_at', { ascending:false }).limit(60);
+      if (!data || data.map(m => m.id).join() === seen) return;
+      seen = data.map(m => m.id).join();
+      log.replaceChildren(...data.reverse().map(m => m.sender_id === user.id ? el('p','mine', m.body) : el('p','', el('b','', (m.profiles?.username || '') + ' '), m.body)));
+      setTimeout(() => scrollTo(0, document.body.scrollHeight), 50);
+    };
+    await load();
+    const timer = setInterval(() => log.isConnected ? load() : clearInterval(timer), 4000);
+    const form = el('form','', box, el('button','', T('भेजें','Send')));
+    form.onsubmit = async e => {
+      e.preventDefault(); const body = box.value.trim(); if (!body) return;
+      try { check(await db.from('group_messages').insert({ group_id:id, body })); box.value = ''; await load(); } catch (err) { say(err.message); }
+    };
+    return [el('div','row', el('b','grow', '👥 ' + g.name),
+      btn('⚠️', async () => {
+        const reason = prompt(T('Report की वजह लिखें','Why are you reporting?'))?.trim(); if (!reason) return;
+        check(await db.from('reports').insert({ reason:(`Group ${g.name}: ` + reason).slice(0, 500) })); say(T('Report भेज दी गई।','Report sent.'));
+      }, '', 'Report'),
+      btn(T('छोड़ें','Leave'), async () => {
+        if (!confirm(T('Group छोड़ें?','Leave this group?'))) return;
+        check(await db.from('group_members').delete().eq('group_id', id).eq('user_id', user.id)); await go('inbox');
+      })), log, form];
+  },
+  async admin(){
+    const total = async t => check(await db.from(t).select('*', { count:'exact', head:true })).count;
+    const list = check(await db.from('reports').select('id,reason,post_id,reported_user_id').eq('status','open').order('created_at', { ascending:false }).limit(50)).data;
+    return [el('p','', el('b','', `🛡️ Admin — 👤 ${await total('profiles')} · 🖼️ ${await total('posts')} · ⚠️ ${list.length}`)), ...list.map(r => {
+      const row = el('div','row', el('span','grow', r.reason));
+      if (r.post_id) row.append(btn('🖼️', () => go('one', r.post_id), '', 'Post'));
+      if (r.reported_user_id) row.append(btn('👤', () => go('profile', r.reported_user_id), '', 'Profile'));
+      row.append(btn('✅', async () => { check(await db.from('reports').update({ status:'closed' }).eq('id', r.id)); await refresh(); }, '', 'Close report'));
+      return row;
+    })];
+  },
+  async reels(){
+    const list = check(await db.from('posts').select('id,image_path,caption,profiles!posts_user_id_fkey(username)').or('image_path.like.*.mp4,image_path.like.*.webm').order('created_at', { ascending:false }).limit(15)).data;
+    if (!list.length) return [el('p','', T('अभी कोई video नहीं है।','No videos yet.'))];
+    return [el('div','reels', ...list.map(x => {
+      const v = media(x.image_path, '', true); v.autoplay = false; v.muted = true; watcher.observe(v);
+      return el('div','', v, el('p','', el('b','', x.profiles?.username || ''), ' ', x.caption));
+    }))];
+  },
+  async more(){
+    const link = location.origin + location.pathname;
+    const share = async data => { if (navigator.share) await navigator.share(data).catch(() => {}); else { await navigator.clipboard.writeText(data.url || data.text); say(T('Copy हो गया।','Copied.')); } };
+    const myPosts = async () => check(await db.from('posts').select('id,image_path,created_at,likes(user_id),comments(id)').eq('user_id', user.id)).data;
+    const out = el('div');
+    const item = (hi, en, fn) => btn(T(hi, en), fn, 'item');
+    const toggle = (hi, en, key) => item(hi, en, () => { const on = !pref(key); setPref(key, on ? '1' : ''); say(on ? 'ON ✅' : 'OFF'); });
+    return [el('p','', el('b','', T('✨ और सुविधाएँ','✨ More features'))), el('div','list',
+      item('🎬 Reels','🎬 Reels', () => go('reels')),
+      toggle('▶️ Video अपने-आप चले','▶️ Autoplay videos','auto'),
+      toggle('📉 Data बचाओ','📉 Data saver','saver'),
+      item('🎨 रंग बदलें','🎨 Change colour', () => { setPref('colour', ((Number(pref('colour')) || 0) + 1) % colours.length); paint(); }),
+      item('☕ Break याद दिलाएँ','☕ Break reminder', () => { const m = parseInt(prompt(T('कितने मिनट बाद? (0 = बंद)','After how many minutes? (0 = off)'), pref('break') || '30'), 10); if (m >= 0) setPref('break', m); }),
+      item('📊 मेरे आँकड़े','📊 My stats', async () => { const d = await myPosts(); out.replaceChildren(el('p','', `🖼️ ${d.length} · ❤️ ${d.reduce((n, x) => n + x.likes.length, 0)} · 💬 ${d.reduce((n, x) => n + x.comments.length, 0)}`)); }),
+      item('🏆 मेरी top posts','🏆 My top posts', async () => { out.replaceChildren(gridOf((await myPosts()).sort((a,b) => b.likes.length - a.likes.length).slice(0, 9))); }),
+      item('🕰️ पुरानी याद','🕰️ A memory', async () => { const d = (await myPosts()).filter(x => Date.now() - new Date(x.created_at) > 2592e6); if (d.length) await go('one', d[Math.floor(Math.random() * d.length)].id); else say(T('30 दिन पुरानी कोई post नहीं।','No post older than 30 days.')); }),
+      item('🎲 कोई भी post','🎲 Surprise me', async () => { const d = check(await db.from('posts').select('id').limit(100)).data; if (d.length) await go('one', d[Math.floor(Math.random() * d.length)].id); }),
+      item('🔥 Trending #hashtag','🔥 Trending hashtags', async () => {
+        const d = check(await db.from('posts').select('caption').order('created_at', { ascending:false }).limit(100)).data, n = {};
+        d.flatMap(x => x.caption.match(/#[\p{L}\p{M}\p{N}_]+/gu) || []).forEach(t => n[t] = (n[t] || 0) + 1);
+        out.replaceChildren(el('p','', ...Object.keys(n).sort((a,b) => n[b] - n[a]).slice(0, 10).map(t => btn(t, () => go('tag', t), 'tag'))));
+      }),
+      item('📨 दोस्तों को बुलाएँ','📨 Invite friends', () => share({ title:'PS Jhalak', url:link })),
+      item('📋 Username copy','📋 Copy my username', async () => { const me = check(await db.from('profiles').select('username').eq('id', user.id).single()).data; await navigator.clipboard.writeText(me.username); say(T('Copy हो गया।','Copied.')); }),
+      item('🧹 Search history मिटाएँ','🧹 Clear search history', () => { try { localStorage.removeItem('recent_' + user.id); } catch {} say('✅'); }),
+      item('⛶ Full screen','⛶ Full screen', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()),
+      item('🐞 सुझाव / समस्या भेजें','🐞 Send feedback', async () => { const text = prompt(T('क्या बताना चाहते हैं?','What would you like to tell us?'))?.trim(); if (!text) return; check(await db.from('reports').insert({ reason:('Feedback: ' + text).slice(0, 500) })); say(T('भेज दिया। धन्यवाद!','Sent. Thank you!')); }),
+      item('❓ मदद','❓ Help', () => out.replaceChildren(el('p','', T('Like: फ़ोटो पर दो बार दबाएँ। पूरी फ़ोटो: दबाकर रखें। Home ताज़ा करने के लिए ऊपर नाम दबाएँ।','Like: double-tap a photo. Full photo: press and hold. Tap the name at the top to refresh Home.'))))
+    ), out];
+  },
+  async dmList(){
+    const all = check(await db.from('messages').select('sender_id,receiver_id,body,created_at').order('created_at', { ascending:false }).limit(200)).data;
+    const last = new Map();
+    for (const m of all) { const other = m.sender_id === user.id ? m.receiver_id : m.sender_id; if (!last.has(other)) last.set(other, m); }
+    if (!last.size) return [el('p','',T('कोई message नहीं। किसी की profile पर Message दबाएँ।',"No messages. Tap Message on a profile."))];
+    const people = check(await db.from('profiles').select('id,username,avatar_path').in('id', [...last.keys()])).data;
+    return [...last].flatMap(([id, m]) => { const u = people.find(x => x.id === id); return u ? [userRow(id, u, el('small','', m.body.slice(0, 25)))] : []; });
+  },
+  async chat(id){
+    const u = check(await db.from('profiles').select('username,avatar_path').eq('id', id).single()).data;
+    const log = el('div'), box = el('input'); box.placeholder = T('Message लिखें',"Message"); box.maxLength = 1000;
+    let seen = -1;
+    const load = async () => {
+      const { data } = await db.from('messages').select('id,sender_id,body,image_path,created_at,seen_at')
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${user.id})`)
+        .order('created_at', { ascending:false }).limit(50);
+      db.from('messages').update({ seen_at:new Date().toISOString() }).eq('sender_id', id).eq('receiver_id', user.id).is('seen_at', null).then(badges);
+      const key = data && data.length + (data[0]?.created_at || '') + data.filter(m => m.seen_at).length;
+      if (!data || key === seen) return;
+      seen = key;
+      log.replaceChildren(...data.reverse().map(m => {
+        let line = el('p', m.sender_id === user.id ? 'mine' : '', m.body);
+        if (m.image_path) { const i = el('img','chatimg'); i.src = url(m.image_path); i.alt = 'Photo'; line = el('p','', i); line.style.textAlign = m.sender_id === user.id ? 'right' : 'left'; }
+        if (m.sender_id === user.id) line.onclick = async () => {
+          if (!confirm(T('यह message हटाएँ?','Unsend this message?'))) return;
+          try { check(await db.from('messages').delete().eq('id', m.id)); if (m.image_path) await db.storage.from('photos').remove([m.image_path]); seen = -1; await load(); } catch (e) { say(e.message); }
+        };
+        if (m.sender_id === user.id) line.append(el('small','', m.seen_at ? ' ✓✓' : ' ✓'));
+        return line;
+      }));
+      setTimeout(() => scrollTo(0, document.body.scrollHeight), 50);
+    };
+    await load();
+    const timer = setInterval(() => log.isConnected ? load() : clearInterval(timer), 4000);
+    const pic = el('input'); pic.type = 'file'; pic.accept = 'image/*'; pic.hidden = true;
+    pic.onchange = async () => {
+      if (!pic.files[0]) return;
+      try { say('Upload...'); check(await db.from('messages').insert({ receiver_id:id, body:'📷', image_path:await upload(pic.files[0]) })); pic.value = ''; say(''); await load(); } catch (err) { say(err.message); }
+    };
+    const form = el('form','', pic, btn('📷', () => pic.click(), '', 'Photo'), box, el('button','', T('भेजें','Send')));
+    form.onsubmit = async e => {
+      e.preventDefault(); const body = box.value.trim(); if (!body) return;
+      try { check(await db.from('messages').insert({ receiver_id:id, body })); box.value = ''; await load(); } catch (err) { say(err.message); }
+    };
+    return [userRow(id, u, btn('⚠️ Report', async () => {
+      const reason = prompt(T('Report की वजह लिखें',"Why are you reporting?"))?.trim(); if (!reason) return;
+      check(await db.from('reports').insert({ reported_user_id:id, reason:('Chat: ' + reason).slice(0,500) })); say(T('Report भेज दी गई।',"Report sent."));
+    })), log, form];
+  },
+  async rules(){ return rules(); },
+  async activity(){
+    try { localStorage.setItem('act_' + user.id, new Date().toISOString()); } catch {}
+    const req = check(await db.from('follows').select('follower_id,p:profiles!follows_follower_id_fkey(username,avatar_path)').eq('followed_id', user.id).eq('approved', false)).data;
+    return [...req.map(x => userRow(x.follower_id, x.p,
+      btn('✅', async () => { check(await db.from('follows').update({ approved:true }).eq('follower_id', x.follower_id).eq('followed_id', user.id)); await refresh(); }, '', 'Accept'),
+      btn('❌', async () => { check(await db.from('follows').delete().eq('follower_id', x.follower_id).eq('followed_id', user.id)); await refresh(); }, '', 'Reject'))), ...await this.activityList()];
+  },
+  async activityList(){
+    const who = 'profiles!KEY(username,avatar_path)';
+    const get = async (table, key, extra, col) => check(await db.from(table)
+      .select(`${key},created_at,${who.replace('KEY', `${table}_${key}_fkey`)}${extra}`)
+      .eq(col, user.id).neq(key, user.id).order('created_at', { ascending:false }).limit(20)).data;
+    const all = [
+      ...(await get('likes','user_id',',posts!inner(user_id)','posts.user_id')).map(x => ({ ...x, id:x.user_id, text:T('ने like किया',"liked your post") })),
+      ...(await get('comments','user_id',',body,posts!inner(user_id)','posts.user_id')).map(x => ({ ...x, id:x.user_id, text:T('ने comment किया: ',"commented: ") + x.body })),
+      ...(await get('follows','follower_id','','followed_id')).map(x => ({ ...x, id:x.follower_id, text:T('ने follow किया',"followed you") }))
+    ].sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const extra = admin ? ((await db.from('reports').select('reason,reported_user_id').is('post_id', null).eq('status','open')).data || [])
+      .map(r => el('p','', btn('⚠️ ' + r.reason, () => go('profile', r.reported_user_id)))) : [];
+    if (extra.length) return [...extra, ...all.map(x => userRow(x.id, x.profiles, el('span','', x.text)))];
+    return all.length ? all.map(x => userRow(x.id, x.profiles, el('span','', x.text))) : [el('p','',T('अभी कुछ नया नहीं।',"Nothing new yet."))];
+  },
+  async edit(){
+    const p = check(await db.from('profiles').select('bio,avatar_path').eq('id', user.id).single()).data;
+    const file = el('input'); file.type = 'file'; file.accept = 'image/*';
+    const bio = el('input'); bio.value = p.bio; bio.maxLength = 150; bio.placeholder = T('अपने बारे में लिखें',"About you");
+    return [el('div','row', el('b','',T('Profile बदलें',"Edit profile"))), el('p','', T('Profile फ़ोटो',"Profile photo"), file, 'Bio', bio, btn(T('Save करें',"Save"), async () => {
+      const change = { bio: bio.value.trim() };
+      if (file.files[0]) {
+        say(T('Upload हो रहा है...',"Uploading..."));
+        change.avatar_path = `${user.id}/avatar-${Date.now()}.jpg`;
+        check(await db.storage.from('photos').upload(change.avatar_path, await shrink(file.files[0]), { contentType:'image/jpeg' }));
+      }
+      check(await db.from('profiles').update(change).eq('id', user.id));
+      if (change.avatar_path && p.avatar_path) await db.storage.from('photos').remove([p.avatar_path]);
+      await go('profile', user.id);
+    }, 'main'))];
+  },
+  async profile(id){
+    const p = check(await db.from('profiles').select('username,bio,avatar_path').eq('id', id).single()).data;
+    const count = async (table, col) => {
+      let q = db.from(table).select('*', { count:'exact', head:true }).eq(col, id);
+      if (table === 'follows') q = q.eq('approved', true);
+      return check(await q).count;
+    };
+    const list = check(await db.from('posts').select('id,image_path').eq('user_id', id).order('created_at', { ascending:false })).data;
+    const followers = await count('follows','followed_id'), following = await count('follows','follower_id');
+    const stat = (n, t) => el('div','grow', el('p','', el('b','', String(n))), el('p','', t));
+    const head = el('div','row', avatar(p,'big'), stat(list.length,'posts'), stat(followers,'followers'), stat(following,'following'));
+    ['followers','following'].forEach((kind, i) => head.children[i + 2].onclick = () => go('people', [id, kind]).catch(e => say(e.message)));
+    let action;
+    if (id === user.id) action = el('p','', btn(T('Profile बदलें','Edit profile'), () => go('edit'), 'main'));
+    else {
+      const rows = check(await db.from('follows').select('approved').eq('follower_id', user.id).eq('followed_id', id)).data;
+      const f = rows.length;
+      action = el('p','', btn('Message', () => go('chat', id), 'main'), btn(f ? (rows[0].approved ? 'Following ✓' : 'Requested') : 'Follow', async () => {
+        check(f ? await db.from('follows').delete().eq('follower_id', user.id).eq('followed_id', id)
+                : await db.from('follows').insert({ followed_id:id }));
+        await refresh();
+      }, 'main'));
+    }
+    if (id !== user.id) action.append(
+      btn(T('🚫 Block','🚫 Block'), async () => {
+        if (!confirm(T('इस व्यक्ति को block करें?','Block this person?'))) return;
+        check(await db.from('blocks').insert({ blocked_id:id })); await go('feed');
+      }),
+      btn(T('⚠️ Report','⚠️ Report'), async () => {
+        const reason = prompt(T('Report की वजह लिखें','Why are you reporting?'))?.trim(); if (!reason) return;
+        check(await db.from('reports').insert({ reported_user_id:id, reason:('Profile: ' + reason).slice(0,500) })); say(T('Report भेज दी गई।','Report sent.'));
+      }));
+    action.append(btn(T('🔗 Profile share करें','🔗 Share profile'), async () => {
+      const link = `${location.origin}${location.pathname}?u=${p.username}`;
+      if (navigator.share) await navigator.share({ url:link }).catch(() => {});
+      else { await navigator.clipboard.writeText(link); say(T('Link copy हो गया।','Link copied.')); }
+    }, 'main'));
+    if (id !== user.id) {
+      const is = check(await db.from('close_friends').select('friend_id').eq('owner_id', user.id).eq('friend_id', id)).data.length;
+      action.append(btn(is ? '💚 Close friend ✓' : '🤍 Close friend', async () => {
+        check(is ? await db.from('close_friends').delete().eq('owner_id', user.id).eq('friend_id', id)
+                 : await db.from('close_friends').insert({ friend_id:id })); await refresh();
+      }, 'main'));
+    }
+    const grid = gridOf(list);
+    const hl = (await db.from('stories').select('id,user_id,image_path,created_at,highlighted,close_only,profiles!stories_user_id_fkey(username,avatar_path)').eq('user_id', id).eq('highlighted', true).limit(20)).data || [];
+    const stars = el('div', hl.length ? 'stories' : '', ...hl.map((st, i) => btn(el('span','', avatar({ avatar_path:st.image_path }), '⭐'), () => openStory(hl, i))));
+    return [el('div','row', el('b','', p.username)), head, el('p','', p.bio || ''), action, stars, grid];
+  }
+};
+
+function gridOf(list){
+  return el('div','grid', ...list.map(x => {
+    const i = media(x.image_path, 'Post');
+    const b = btn(i, () => go('one', x.id), '', T('Post खोलें','Open post')); b.style.padding = 0; return b;
+  }));
+}
+
+function openSettings(){
+  const item = (hi, en, fn) => btn(T(hi, en), async () => { $('shade').hidden = true; await fn(); }, 'item');
+  $('drawer').replaceChildren(
+    el('p','', el('b','', T('⚙️ Settings','⚙️ Settings'))),
+    item('👤 Profile बदलें','👤 Edit profile', () => go('edit')),
+    item('🔖 Saved posts','🔖 Saved posts', () => go('saved')),
+    item('✉️ Messages','✉️ Messages', () => go('inbox')),
+    item('🌓 Dark / Light','🌓 Dark / Light', () => {
+      const now = document.documentElement.style.colorScheme;
+      const dark = now === 'dark' || (now !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = dark ? 'light' : 'dark';
+      document.documentElement.style.colorScheme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    }),
+    item('🌐 English में बदलें','🌐 हिंदी में बदलें', () => $('lang').click()),
+    item('🔒 Private account on/off','🔒 Private account on/off', async () => {
+      const now = check(await db.from('profiles').select('is_private').eq('id', user.id).single()).data.is_private;
+      check(await db.from('profiles').update({ is_private:!now }).eq('id', user.id));
+      say(now ? T('अब अकाउंट Public है।','Your account is now public.') : T('अब अकाउंट Private है।','Your account is now private.'));
+    }),
+    item('🔑 Password बदलें','🔑 Change password', async () => {
+      const password = prompt(T('नया password (कम से कम 6 अक्षर)','New password (6+ characters)')); if (!password) return;
+      check(await db.auth.updateUser({ password })); say(T('Password बदल गया।','Password changed.'));
+    }),
+    item('🚫 सबको Unblock करें','🚫 Unblock everyone', async () => {
+      check(await db.from('blocks').delete().eq('blocker_id', user.id)); say(T('Unblock हो गए।','Unblocked.'));
+    }),
+    item('📜 नियम और Privacy','📜 Rules and Privacy', () => go('rules')),
+    item('↩️ Logout','↩️ Logout', async () => { await db.auth.signOut(); $('view').replaceChildren(); await start(); }),
+    item('🗑️ अकाउंट delete करें','🗑️ Delete account', async () => {
+      if (prompt(T('अकाउंट हमेशा के लिए मिट जाएगा। पक्का हो तो DELETE लिखें','Your account will be erased for good. Type DELETE to confirm')) !== 'DELETE') return;
+      const box = db.storage.from('photos');
+      for (;;) {
+        const files = check(await box.list(user.id, { limit:100 })).data;
+        if (!files.length) break;
+        const gone = check(await box.remove(files.map(f => `${user.id}/${f.name}`))).data;
+        if (!gone.length) throw new Error(T('फ़ोटो नहीं मिट पाईं।','Photos could not be deleted.'));
+      }
+      check(await db.rpc('delete_my_account'));
+      await db.auth.signOut(); $('view').replaceChildren(); await start();
+    }));
+  $('drawer').append(
+    item('✨ और सुविधाएँ','✨ More features', () => go('more')),
+    item('⏱️ आज का समय','⏱️ Time today', () => say(`⏱️ ${Math.round(minutes())} min`)),
+    item('🔠 बड़ा / छोटा text','🔠 Text size', () => {
+      const on = !document.body.style.zoom; bigText(on);
+      try { localStorage.setItem('big', on ? '1' : ''); } catch {}
+    }),
+    item('👁️ Hide/Mute हटाएँ','👁️ Show hidden and muted', async () => {
+      try { localStorage.removeItem('hide_' + user.id); localStorage.removeItem('mute_' + user.id); } catch {}
+      await go('feed');
+    }));
+  if (admin) $('drawer').append(item('🛡️ Admin panel','🛡️ Admin panel', () => go('admin')));
+  $('shade').hidden = false;
+}
+
+function pref(k){ try { return localStorage.getItem('p_' + k) || ''; } catch { return ''; } }
+function setPref(k, v){ try { localStorage.setItem('p_' + k, v); } catch {} }
+const watcher = new IntersectionObserver(list => list.forEach(x => x.isIntersecting ? x.target.play?.().catch(() => {}) : x.target.pause?.()), { threshold:.6 });
+const colours = [['#0891b2','#4f46e5','#c026d3'], ['#ea580c','#e11d48','#be185d'], ['#059669','#0d9488','#0369a1'], ['#334155','#475569','#111827']];
+function paint(){ const c = colours[Number(pref('colour')) || 0]; document.documentElement.style.setProperty('--g', `linear-gradient(45deg,${c})`); }
+paint();
+setInterval(() => { const m = Number(pref('break')); if (m && !document.hidden && minutes() && minutes() % m === 0) say(T('☕ थोड़ा आराम कर लो।','☕ Time for a short break.')); }, 30000);
+function store(k){ try { return JSON.parse(localStorage.getItem(k + '_' + user.id)) || []; } catch { return []; } }
+function keep(k, v){
+  const list = store(k).filter(x => JSON.stringify(x.id ?? x) !== JSON.stringify(v.id ?? v));
+  try { localStorage.setItem(k + '_' + user.id, JSON.stringify([...list, v].slice(-200))); } catch {}
+}
+const dayKey = () => 'time_' + new Date().toDateString();
+const minutes = () => { try { return Number(localStorage.getItem(dayKey())) || 0; } catch { return 0; } };
+setInterval(() => { if (!document.hidden) try { localStorage.setItem(dayKey(), minutes() + .5); } catch {} }, 30000);
+const bigText = on => document.body.style.zoom = on ? 1.15 : '';
+try { bigText(localStorage.getItem('big') === '1'); } catch {}
+const top1 = el('button','top', '↑'); top1.hidden = true; top1.setAttribute('aria-label', 'Top');
+top1.onclick = () => scrollTo({ top:0, behavior:'smooth' });
+document.body.append(top1);
+addEventListener('scroll', () => top1.hidden = scrollY < 900, { passive:true });
+addEventListener('offline', () => say(T('Internet बंद है।','You are offline.')));
+addEventListener('online', () => say(T('Internet वापस आ गया।','Back online.')));
+
+async function badges(){
+  if (!user || $('home').hidden || document.hidden || Date.now() - badgeAt < 15000) return;
+  badgeAt = Date.now();
+  let since; try { since = localStorage.getItem('act_' + user.id); } catch {}
+  since ||= new Date(Date.now() - 864e5).toISOString();
+  const n = async q => (await q).count || 0;
+  const head = { count:'exact', head:true };
+  const [dm, a1, a2, a3] = await Promise.all([n(db.from('messages').select('*', head).eq('receiver_id', user.id).is('seen_at', null)), n(db.from('follows').select('*', head).eq('followed_id', user.id).gt('created_at', since)), n(db.from('likes').select('user_id,posts!inner(user_id)', head).eq('posts.user_id', user.id).neq('user_id', user.id).gt('created_at', since)), n(db.from('comments').select('id,posts!inner(user_id)', head).eq('posts.user_id', user.id).neq('user_id', user.id).gt('created_at', since))]);
+  const act = a1 + a2 + a3;
+  for (const [id, v] of [['dm', dm], ['bell', act]]) v ? $(id).dataset.n = v > 9 ? '9+' : v : delete $(id).dataset.n;
+}
+setInterval(badges, 30000);
+
+async function shrink(file, filter = 'none', words = ''){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1080 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = img.width * k; c.height = img.height * k;
+  const ctx = c.getContext('2d');
+  ctx.filter = filter;
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  if (words) {
+    ctx.filter = 'none';
+    ctx.font = `bold ${Math.round(c.width / 14)}px system-ui`;
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = c.width / 90;
+    ctx.strokeStyle = '#000a'; ctx.fillStyle = '#fff';
+    ctx.strokeText(words, c.width / 2, c.height * .8, c.width * .9);
+    ctx.fillText(words, c.width / 2, c.height * .8, c.width * .9);
+  }
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.72));
+}
+
+$('rules').append(...rules());
+$('bell').onclick = () => go('activity').catch(e => say(e.message));
+$('dm').onclick = () => go('inbox').catch(e => say(e.message));
+document.querySelector('.brand').onclick = () => user && !$('home').hidden && go('feed').then(() => scrollTo(0, 0)).catch(e => say(e.message));
+$('bell').append(icon('heart'));
+$('dm').append(icon('send'));
+$('nav').append(
+  btn(icon('home'), () => go('feed'), '', 'Home'),
+  btn(icon('search'), () => go('search'), '', 'Search'),
+  btn(icon('add'), () => go('add'), '', T('नई post',"New post")),
+  btn(icon('user'), () => go('profile', user.id), '', 'Profile'));
+
+function on(id, fn){ const b = $(id); b.onclick = async () => { b.disabled = true; say(''); try { await fn(); } catch (e) { say(e.message); } b.disabled = false; }; }
+const creds = () => ({ email:$('email').value.trim(), password:$('pass').value });
+on('login', async () => { check(await db.auth.signInWithPassword(creds())); await start(); });
+on('signup', async () => {
+  const d = check(await db.auth.signUp(creds())).data;
+  if (!d.session) return say(T('Email में आया link दबाएँ, फिर Login करें।',"Tap the link in your email, then log in."));
+  await start();
+});
+on('forgot', async () => {
+  const email = $('email').value.trim();
+  if (!email) return say(T('पहले email लिखें।','Enter your email first.'));
+  check(await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }));
+  say(T('Email देखें।','Check your email.'));
+});
+db.auth.onAuthStateChange(event => {
+  if (event === 'PASSWORD_RECOVERY') setTimeout(async () => {
+    const password = prompt(T('नया password','New password'));
+    if (password) { const r = await db.auth.updateUser({ password }); say(r.error ? r.error.message : T('Password बदल गया।','Password changed.')); }
+  }, 500);
+});
+on('save', async () => {
+  const username = $('uname').value.trim().toLowerCase();
+  if (!/^[a-z0-9_.]{3,30}$/.test(username)) return say(T('3-30 अक्षर: a-z, 0-9, _ या .',"3-30 characters: a-z, 0-9, _ or ."));
+  const r = await db.from('profiles').insert({ id:user.id, username });
+  if (r.error?.code === '23505') return say(T('यह username पहले से लिया हुआ है।',"That username is taken."));
+  check(r); await start();
+});
+const theme = v => document.documentElement.style.colorScheme = v;
+try { theme(localStorage.getItem('theme') || 'light dark'); } catch {}
+$('menuBtn').onclick = openSettings;
+$('shade').onclick = e => { if (e.target === $('shade')) $('shade').hidden = true; };
+addEventListener('popstate', () => { $('shade').hidden = true; });
+start().catch(e => say(e.message)).finally(() => $('splash').remove());
+</script>
+</body>
+</html>
