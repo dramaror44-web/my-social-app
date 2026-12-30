@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PS Jhalak Control</title>
+<style>
+:root{color-scheme:light dark;--line:#8884}
+body{font:14px system-ui,sans-serif;max-width:640px;margin:0 auto;padding:10px}
+h2{margin:4px 0;color:#6d28d9}
+button,input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#8881;color:inherit}
+input{width:100%;box-sizing:border-box;margin:4px 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:0;background:Canvas}
+nav button{flex:none}
+nav button.on,.main{background:#4f46e5;color:#fff}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.card img,.card video{width:120px;height:120px;object-fit:cover;border-radius:8px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.red{color:#ef4444}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats b{display:block;font-size:26px}
+#msg{color:#d97706}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h2>🛡️ PS Jhalak Control</h2>
+<p id="msg" role="status"></p>
+<section id="login" hidden>
+  <input id="email" type="email" placeholder="Admin email">
+  <input id="pass" type="password" placeholder="Password">
+  <button id="go" class="main">Login</button>
+</section>
+<nav id="nav" hidden></nav>
+<main id="view"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('https://vlaciqdvgwsynobtimiv.supabase.co','sb_publishable_4tX62Ua3hFJ-NdvmuAu3-Q_ZW1U9ZyM');
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t || '';
+const check = r => { if (r.error) throw r.error; return r; };
+function el(tag, cls, ...kids){ const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; }
+function btn(text, fn, cls){
+  const b = el('button', cls, text); b.type = 'button';
+  b.onclick = async () => { b.disabled = true; say(''); try { await fn(); } catch (e) { say(e.message); } b.disabled = false; };
+  return b;
+}
+let tab = 'home', me;
+const get = async q => check(await q).data || [];
+const count = async t => check(await db.from(t).select('*', { count:'exact', head:true })).count || 0;
+const url = p => db.storage.from('photos').getPublicUrl(p).data.publicUrl;
+const names = async () => Object.fromEntries((await get(db.from('profiles').select('id,username').limit(1000))).map(x => [x.id, x.username]));
+function media(path){
+  const video = /\.(mp4|webm)$/.test(path), m = el(video ? 'video' : 'img');
+  m.src = url(path); if (video) m.controls = true; else m.alt = 'Post';
+  return m;
+}
+async function remove(table, id, files){
+  if (!confirm('पक्का हटाएँ? यह वापस नहीं आएगा।')) return;
+  check(await db.from(table).delete().eq('id', id));
+  if (files?.length) check(await db.storage.from('photos').remove(files));
+  await open(tab);
+}
+function userCard(u, banned, verified){
+  const flip = async (table, on) => {
+    if (!confirm('पक्का?')) return;
+    check(on ? await db.from(table).delete().eq('user_id', u.id) : await db.from(table).insert({ user_id:u.id }));
+    await open(tab);
+  };
+  const card = el('div','card',
+    el('b','', `@${u.username}${verified ? ' ✔️' : ''}${banned ? ' ⛔' : ''}`),
+    el('div','', u.email), el('small','', `${new Date(u.joined).toLocaleDateString('hi-IN')} · ${u.posts} posts`));
+  if (u.id !== me) card.append(el('div','acts',
+    btn(banned ? '✅ Unban' : '⛔ Ban', () => flip('banned', banned)),
+    btn(verified ? 'Tick हटाएँ' : '✔️ Tick दें', () => flip('verified', verified)),
+    btn('🗑️ अकाउंट मिटाएँ', async () => {
+      if (prompt(`@${u.username} को हमेशा के लिए मिटाने के लिए DELETE लिखें`) !== 'DELETE') return;
+      const box = db.storage.from('photos');
+      for (;;) {
+        const files = await get(box.list(u.id, { limit:100 }));
+        if (!files.length) break;
+        const gone = await get(box.remove(files.map(f => `${u.id}/${f.name}`)));
+        if (!gone.length) throw new Error('फ़ाइलें नहीं मिट पाईं।');
+      }
+      check(await db.rpc('admin_delete_user', { who:u.id })); await open(tab);
+    }, 'red')));
+  return card;
+}
+const views = {
+  async home(){
+    const list = [['👤 Users','profiles'],['🖼️ Posts','posts'],['💬 Comments','comments'],['⭕ Stories','stories'],['⚠️ Reports','reports'],['⛔ Banned','banned']];
+    const n = await Promise.all(list.map(x => count(x[1])));
+    return [el('div','stats', ...list.map((x, i) => el('div','card', el('b','', String(n[i])), x[0])))];
+  },
+  async users(){
+    const [users, banned, verified] = await Promise.all([get(db.rpc('admin_users')), get(db.from('banned').select('user_id')), get(db.from('verified').select('user_id'))]);
+    const has = (list, id) => list.some(x => x.user_id === id);
+    const cards = users.map(u => userCard(u, has(banned, u.id), has(verified, u.id)));
+    const q = el('input'); q.placeholder = 'Username या email खोजें';
+    q.oninput = () => cards.forEach(c => c.hidden = !c.textContent.toLowerCase().includes(q.value.toLowerCase()));
+    return [q, ...cards];
+  },
+  async posts(){
+    const [list, who] = await Promise.all([get(db.from('posts').select('id,user_id,image_path,more_paths,caption').order('created_at', { ascending:false }).limit(60)), names()]);
+    return list.map(p => el('div','card', el('b','', '@' + (who[p.user_id] || '?')), media(p.image_path), el('div','', p.caption),
+      el('div','acts', btn('🗑️ Post हटाएँ', () => remove('posts', p.id, [p.image_path, ...p.more_paths]), 'red'))));
+  },
+  async comments(){
+    const [list, who] = await Promise.all([get(db.from('comments').select('id,user_id,body').order('created_at', { ascending:false }).limit(100)), names()]);
+    return list.map(c => el('div','card', el('b','', '@' + (who[c.user_id] || '?') + ': '), c.body, el('div','acts', btn('🗑️ हटाएँ', () => remove('comments', c.id), 'red'))));
+  },
+  async stories(){
+    const [list, who] = await Promise.all([get(db.from('stories').select('id,user_id,image_path').order('created_at', { ascending:false }).limit(60)), names()]);
+    return list.map(s => el('div','card', el('b','', '@' + (who[s.user_id] || '?')), media(s.image_path), el('div','acts', btn('🗑️ हटाएँ', () => remove('stories', s.id, [s.image_path]), 'red'))));
+  },
+  async reports(){
+    const [list, who] = await Promise.all([get(db.from('reports').select('id,reporter_id,reported_user_id,post_id,reason').eq('status','open').order('created_at', { ascending:false }).limit(100)), names()]);
+    return list.map(r => {
+      const acts = el('div','acts', btn('✅ बंद करें', async () => { check(await db.from('reports').update({ status:'closed' }).eq('id', r.id)); await open(tab); }));
+      const card = el('div','card', el('b','', r.reason), el('div','', `भेजा: @${who[r.reporter_id] || '?'}${r.reported_user_id ? ' · किसके बारे में: @' + (who[r.reported_user_id] || '?') : ''}`), acts);
+      if (r.post_id) acts.append(btn('🖼️ Post देखें', async () => {
+        const p = check(await db.from('posts').select('image_path,more_paths').eq('id', r.post_id).single()).data;
+        card.append(media(p.image_path)); acts.append(btn('🗑️ Post हटाएँ', () => remove('posts', r.post_id, [p.image_path, ...p.more_paths]), 'red'));
+      }));
+      return card;
+    });
+  },
+  async words(){
+    const list = await get(db.from('bad_words').select('word').limit(500));
+    const box = el('input'); box.placeholder = 'रोकने वाला शब्द';
+    return [box, btn('जोड़ें', async () => {
+      const word = box.value.trim().toLowerCase(); if (word.length < 2) return;
+      check(await db.from('bad_words').insert({ word })); await open('words');
+    }, 'main'), el('div','acts', ...list.map(x => btn(x.word + ' ✕', async () => { check(await db.from('bad_words').delete().eq('word', x.word)); await open('words'); })))];
+  }
+};
+const labels = { home:'📊 Dashboard', users:'👤 Users', posts:'🖼️ Posts', comments:'💬 Comments', stories:'⭕ Stories', reports:'⚠️ Reports', words:'🚫 Words' };
+let turn = 0;
+async function open(name){
+  tab = name; const mine = ++turn;
+  [...$('nav').children].forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $('view').replaceChildren('Load…');
+  try {
+    const nodes = await views[name]();
+    if (mine === turn) $('view').replaceChildren(...(nodes.length ? nodes : ['यहाँ कुछ नहीं है।']));
+  } catch (e) { $('view').replaceChildren(); say(e.message); }
+}
+async function start(){
+  const user = (await db.auth.getSession()).data.session?.user;
+  $('login').hidden = !!user;
+  if (!user) return;
+  if ((await db.rpc('is_admin')).data !== true) { say('आप Admin नहीं हो।'); $('login').hidden = false; return; }
+  me = user.id; $('nav').hidden = false;
+  $('nav').replaceChildren(...Object.entries(labels).map(([k, v]) => { const b = btn(v, () => open(k)); b.dataset.tab = k; return b; }));
+  await open('home');
+}
+$('go').onclick = async () => {
+  say('');
+  const { error } = await db.auth.signInWithPassword({ email:$('email').value.trim(), password:$('pass').value });
+  if (error) return say(error.message);
+  await start();
+};
+start().catch(e => say(e.message));
+</script>
+</body>
+</html>
